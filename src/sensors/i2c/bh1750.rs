@@ -5,7 +5,7 @@
 //! Reports illuminance in lux and derived categories.
 
 use anyhow::Result;
-use chrono::Utc;
+use jiff::Timestamp;
 use std::collections::HashMap;
 
 use crate::config::SensorConfig;
@@ -88,7 +88,7 @@ impl Sensor for Bh1750 {
         fields.insert("lux".into(), lux);
         fields.insert("lux_category".into(), lux_to_category(lux));
         Ok(SensorData {
-            timestamp: Utc::now(),
+            timestamp: Timestamp::now(),
             fields,
         })
     }

@@ -11,7 +11,7 @@ pub mod serial;
 pub mod synthetic;
 
 use anyhow::Result;
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use std::collections::HashMap;
 
 // ---------------------------------------------------------------------------
@@ -42,7 +42,7 @@ pub struct FieldDescriptor {
 
 #[derive(Debug, Clone)]
 pub struct SensorData {
-    pub timestamp: DateTime<Utc>,
+    pub timestamp: Timestamp,
     pub fields: HashMap<String, f64>,
 }
 

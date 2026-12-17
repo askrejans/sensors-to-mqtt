@@ -274,7 +274,7 @@ pub async fn run_hub(
                     this_second += 1;
                     let mut stamped = Stamped {
                         sequence,
-                        captured_ms: data.timestamp.timestamp_millis().max(0) as u64,
+                        captured_ms: data.timestamp.as_millisecond().max(0) as u64,
                         channels: channels::apply(&hs.specs, &data.fields),
                         fields: data.fields.clone(),
                         driver: hs.driver.clone(),

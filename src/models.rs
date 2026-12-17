@@ -362,11 +362,11 @@ pub fn new_boot_id() -> String {
 mod tests {
     use super::*;
     use crate::sensors::SensorData;
-    use chrono::Utc;
+    use jiff::Timestamp;
 
     fn make_sensor_data(pairs: &[(&str, f64)]) -> SensorData {
         SensorData {
-            timestamp: Utc::now(),
+            timestamp: Timestamp::now(),
             fields: pairs.iter().map(|(k, v)| (k.to_string(), *v)).collect(),
         }
     }

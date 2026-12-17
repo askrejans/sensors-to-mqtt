@@ -5,7 +5,7 @@
 //! Derived fields: altitude (metres above sea level, std. atmosphere).
 
 use anyhow::Result;
-use chrono::Utc;
+use jiff::Timestamp;
 use serde::Deserialize;
 use std::collections::HashMap;
 
@@ -242,7 +242,7 @@ impl Sensor for Bmp280 {
         fields.insert("pressure_hpa".into(), pressure);
         fields.insert("altitude_m".into(), altitude);
         Ok(SensorData {
-            timestamp: Utc::now(),
+            timestamp: Timestamp::now(),
             fields,
         })
     }

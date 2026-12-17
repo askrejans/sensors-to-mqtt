@@ -25,7 +25,7 @@
 //! | tilt_angle     | ±45 °       | coupled to g_force_z           |
 
 use anyhow::Result;
-use chrono::Utc;
+use jiff::Timestamp;
 use serde::Deserialize;
 use std::collections::HashMap;
 use std::f64::consts::PI;
@@ -269,7 +269,7 @@ impl Sensor for SyntheticSensor {
         fields.insert("throttle_pct".into(), throttle_pct);
 
         Ok(SensorData {
-            timestamp: Utc::now(),
+            timestamp: Timestamp::now(),
             fields,
         })
     }

@@ -5,7 +5,7 @@
 //! and a rolling peak_g (cleared on recalibrate).
 
 use anyhow::Result;
-use chrono::Utc;
+use jiff::Timestamp;
 use serde::Deserialize;
 use std::collections::HashMap;
 
@@ -521,7 +521,7 @@ impl Sensor for MPU6500 {
         fields.insert("tilt_angle".to_string(), tilt_angle);
 
         Ok(SensorData {
-            timestamp: Utc::now(),
+            timestamp: Timestamp::now(),
             fields,
         })
     }

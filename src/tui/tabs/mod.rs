@@ -162,7 +162,7 @@ fn render_sensor_info(
     }
 
     if let Some(d) = data {
-        let ts_str = d.timestamp.format("%H:%M:%S.%3f").to_string();
+        let ts_str = d.timestamp.strftime("%H:%M:%S.%3f").to_string();
         lines.push(data_row("Timestamp", ts_str));
         lines.push(section_line("G-FORCES"));
         for key in &[

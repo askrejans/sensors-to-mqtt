@@ -27,7 +27,7 @@ use crate::channels;
 use crate::config::{AppConfig, MqttFormat};
 use crate::models::{CHANNEL_MAX_AGE_MS, Counters, MqttStatus, Shared, Stamped};
 use anyhow::{Context, Result};
-use rumqttc::{AsyncClient, Event, LastWill, MqttOptions, Packet, QoS, Transport};
+use rumqttc::{AsyncClient, Event, LastWill, MqttOptions, Packet, PublishOptions, QoS, Transport};
 use serde_json::json;
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -220,8 +220,8 @@ pub fn client_id(config: &AppConfig) -> String {
 
 fn options(config: &AppConfig, id: &str) -> Result<MqttOptions> {
     let m = &config.mqtt;
-    let mut o = MqttOptions::new(id, &m.host, m.port);
-    o.set_keep_alive(Duration::from_secs(m.keep_alive_secs.clamp(5, 3600)));
+    let mut o = MqttOptions::new(id, (&m.host, m.port));
+    o.set_keep_alive(m.keep_alive_secs.clamp(5, 3600) as u16);
     o.set_clean_session(true);
     o.set_request_channel_capacity(1024);
     o.set_max_packet_size(256 * 1024, 256 * 1024);
@@ -300,9 +300,9 @@ pub fn legacy_documents(base: &str, stamped: &Stamped) -> Vec<(String, String)> 
         "tilt_angle",
         "angular_velocity",
     ];
-    let ts = chrono::DateTime::from_timestamp_millis(stamped.captured_ms as i64)
-        .unwrap_or_default()
-        .to_rfc3339();
+    let ts = jiff::Timestamp::from_millisecond(stamped.captured_ms as i64).unwrap_or_default();
+    let precision = if ts.subsec_nanosecond() == 0 { 0 } else { 3 };
+    let ts = format!("{ts:.precision$}").replace('Z', "+00:00");
     let pick = |keys: &[&str]| {
         let mut m = serde_json::Map::new();
         m.insert("timestamp".into(), json!(ts));
@@ -419,7 +419,9 @@ pub async fn run(
     cancel: CancellationToken,
 ) -> Result<()> {
     let id = client_id(&config);
-    let (client, mut eventloop) = AsyncClient::new(options(&config, &id)?, 1024);
+    let (client, mut eventloop) = AsyncClient::builder(options(&config, &id)?)
+        .capacity(1024)
+        .build();
     let (conn_tx, conn_rx) = watch::channel(false);
     info!("MQTT client {id} → {}", config.mqtt.address());
 
@@ -435,7 +437,7 @@ pub async fn run(
         tick.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
         let answer = |reply: String| {
             if let Some(doc) = demand_reply(&el_shared) {
-                match el_client.try_publish(reply, QoS::AtMostOnce, false, doc) {
+                match el_client.try_publish(reply, doc, PublishOptions::new(QoS::AtMostOnce)) {
                     Ok(()) => Counters::inc(&el_shared.counters.mqtt_published),
                     Err(_) => Counters::inc(&el_shared.counters.mqtt_dropped),
                 }
@@ -574,7 +576,10 @@ impl Publisher {
     }
 
     fn send(&self, topic: String, payload: String, retain: bool, qos: QoS) -> bool {
-        match self.client.try_publish(topic, qos, retain, payload) {
+        match self
+            .client
+            .try_publish(topic, payload, PublishOptions::new(qos).retain(retain))
+        {
             Ok(()) => {
                 Counters::inc(&self.shared.counters.mqtt_published);
                 true
@@ -875,7 +880,9 @@ mod tests {
         config.mqtt.max_rate_hz = 10.0;
         let config = Arc::new(config);
         let shared = Shared::new(Info::default(), false);
-        let (client, _eventloop) = AsyncClient::new(options(&config, "t").unwrap(), 1024);
+        let (client, _eventloop) = AsyncClient::builder(options(&config, "t").unwrap())
+            .capacity(1024)
+            .build();
         let mut p = Publisher::new(config, client, shared.clone());
         let published = || Counters::get(&shared.counters.mqtt_published);
         let a = Arc::new(stamped("a", &[("x", 1.0)], &[("lateralG", 1.0)]));

@@ -5,7 +5,7 @@
 //! Uses one-shot mode with high repeatability.
 
 use anyhow::Result;
-use chrono::Utc;
+use jiff::Timestamp;
 use std::collections::HashMap;
 
 use crate::config::SensorConfig;
@@ -101,7 +101,7 @@ impl Sensor for Sht31 {
         fields.insert("temperature".into(), temperature);
         fields.insert("humidity_pct".into(), humidity);
         Ok(SensorData {
-            timestamp: Utc::now(),
+            timestamp: Timestamp::now(),
             fields,
         })
     }

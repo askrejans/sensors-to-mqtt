@@ -19,7 +19,7 @@
 //! in software on the client side.
 
 use anyhow::{Context, Result};
-use chrono::Utc;
+use jiff::Timestamp;
 use std::collections::HashMap;
 use std::time::{Duration, Instant};
 
@@ -258,7 +258,7 @@ impl Sensor for GpioButton {
         fields.insert("press_count".into(), self.press_count as f64);
         fields.insert("press_duration_ms".into(), duration_ms);
         Ok(SensorData {
-            timestamp: Utc::now(),
+            timestamp: Timestamp::now(),
             fields,
         })
     }

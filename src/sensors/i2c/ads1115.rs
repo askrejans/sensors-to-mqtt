@@ -29,7 +29,7 @@
 //! ```
 
 use anyhow::Result;
-use chrono::Utc;
+use jiff::Timestamp;
 use serde::Deserialize;
 use std::collections::HashMap;
 
@@ -244,7 +244,7 @@ impl Sensor for Ads1115 {
         }
 
         Ok(SensorData {
-            timestamp: Utc::now(),
+            timestamp: Timestamp::now(),
             fields,
         })
     }

@@ -528,7 +528,7 @@ mod tests {
         s.sensor_data.insert(
             "imu".into(),
             crate::sensors::SensorData {
-                timestamp: chrono::Utc::now(),
+                timestamp: jiff::Timestamp::now(),
                 fields: [("accel_raw_x".into(), 0.25), ("nan".into(), f64::NAN)].into(),
             },
         );

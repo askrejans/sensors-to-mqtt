@@ -586,11 +586,11 @@ fn test_history_empty_stats() {
 
 #[test]
 fn test_history_single_point_stats() {
-    use chrono::Utc;
+    use jiff::Timestamp;
     use sensors_to_mqtt::sensors::SensorData;
     let mut h = SensorHistory::new(10);
     h.push(&SensorData {
-        timestamp: Utc::now(),
+        timestamp: Timestamp::now(),
         fields: [("x".to_string(), 42.0)].into_iter().collect(),
     });
     let (min, max, avg) = h.stats("x").unwrap();

@@ -6,7 +6,7 @@
 //! Derived fields: altitude_m (barometric, std atmosphere).
 
 use anyhow::Result;
-use chrono::Utc;
+use jiff::Timestamp;
 use serde::Deserialize;
 use std::collections::HashMap;
 
@@ -283,7 +283,7 @@ impl Sensor for Bme280 {
         fields.insert("humidity_pct".into(), humidity);
         fields.insert("altitude_m".into(), altitude);
         Ok(SensorData {
-            timestamp: Utc::now(),
+            timestamp: Timestamp::now(),
             fields,
         })
     }

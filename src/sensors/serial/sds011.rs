@@ -17,7 +17,7 @@
 //! Configure with `driver = "sds011"` in `settings.toml`.
 
 use anyhow::{Context, Result, bail};
-use chrono::Utc;
+use jiff::Timestamp;
 use std::collections::HashMap;
 use std::io::Read;
 use std::net::TcpStream;
@@ -214,7 +214,7 @@ impl Sensor for Sds011 {
         fields.insert("aqi_pm10".into(), aqi_pm10(pm10));
 
         Ok(SensorData {
-            timestamp: Utc::now(),
+            timestamp: Timestamp::now(),
             fields,
         })
     }

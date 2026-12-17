@@ -9,7 +9,7 @@
 //! are provided.
 
 use anyhow::Result;
-use chrono::Utc;
+use jiff::Timestamp;
 use serde::Deserialize;
 use std::collections::HashMap;
 
@@ -192,7 +192,7 @@ impl Sensor for Ina219 {
         fields.insert("power_w".into(), power_w);
         fields.insert("soc_pct".into(), soc_pct);
         Ok(SensorData {
-            timestamp: Utc::now(),
+            timestamp: Timestamp::now(),
             fields,
         })
     }
