@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.1
+
+- Refresh the Linux dependencies, including serde_json 1.0.157. Existing configuration and wire formats are unchanged.
+
 ## 0.7.0
 
 - **Migration:** an unconfigured installation now publishes below `/telemetry/sensors` instead of `/SENSORS`. Set `mqtt.base_topic` explicitly to `/SENSORS` before upgrading if consumers need the former default. Explicit settings and optional `car` namespaces keep their topics.
