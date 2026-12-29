@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.7.3 - 2026-12-29
+
+- Bring back macOS and Windows packages next to Linux; all platforms now share one version.
+- Install with one command: `curl -fsSL https://g86racing.com/packages/install.sh | sh -s -- sensors-to-mqtt`.
+- Package upgrades restart a running service. Before, an upgrade stopped and disabled it.
+- A new installation gets a ready `/etc/sensors-to-mqtt/settings.toml` instead of only the example. Existing settings are kept.
+- Linux no longer needs the libudev library.
+- Remove the outdated sample files `config.toml` and `config.yaml`; use `example.settings.toml`.
+- Correct the repository addresses in the install instructions.
+- Update all dependencies, including the MQTT client rumqttc-v4-next 0.35. Settings, topics and data formats are unchanged.
+- Replace the package builder with a shorter one that needs no Docker, and add the licence texts of all linked crates to every package.
+
 ## 0.7.2
 
 - Use the MQTT 3.1.1 client rumqttc-v4-next 0.34.0 with rustls and AWS-LC to remove the legacy rustls-webpki and rustls-pemfile dependencies. Use Jiff for UTC capture times and keep existing topic and timestamp formats.
@@ -105,4 +117,4 @@ A rework in line with ecu-to-mqtt and gps-to-mqtt.
 
 ## 0.5.0
 
-See [RELEASE-0.5.0.md](RELEASE-0.5.0.md); earlier versions in the Git history.
+See the Git history for this and earlier versions.

@@ -81,47 +81,37 @@ For a custom namespace, set `mqtt.base_topic` explicitly (for example `/telemetr
 
 ## Installation
 
-### Debian / Ubuntu / Raspberry Pi OS
+**Linux and macOS**, one command:
 
 ```bash
-curl -fsSL https://g86racing.com/packages/deb/g86racing-archive-keyring.gpg \
-    | sudo tee /usr/share/keyrings/g86racing-archive-keyring.gpg > /dev/null
-echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/g86racing-archive-keyring.gpg] \
-    https://g86racing.com/packages/deb stable main" \
-    | sudo tee /etc/apt/sources.list.d/g86racing.list
-sudo apt-get update
-sudo apt-get install sensors-to-mqtt
+curl -fsSL https://g86racing.com/packages/install.sh | sh -s -- sensors-to-mqtt
 ```
 
-### Fedora / RHEL / AlmaLinux / Rocky Linux
+It adds the signed G86 package repository (APT for Debian, Ubuntu and Raspberry
+Pi OS, DNF for Fedora/RHEL, Homebrew on macOS), so later versions arrive with
+your normal system updates. 64-bit ARM and x86 are supported.
+
+**Linux service.** Check the settings, then start it:
 
 ```bash
-sudo tee /etc/yum.repos.d/g86racing.repo <<'REPO'
-[g86racing]
-name=g86racing packages
-baseurl=https://g86racing.com/packages/rpm
-enabled=1
-gpgcheck=0
-REPO
-sudo dnf install sensors-to-mqtt
+sudo nano /etc/sensors-to-mqtt/settings.toml
+sudo systemctl enable --now sensors-to-mqtt
+journalctl -u sensors-to-mqtt -f
 ```
 
-### macOS (Homebrew) and Windows
+The package creates `/etc/sensors-to-mqtt/settings.toml` from the commented example, a
+hardened systemd unit and the `sensors-to-mqtt` service account (groups `i2c`, `dialout` and `gpio`).
+Upgrades keep your settings and restart a running service.
 
-```bash
-brew tap askrejans/g86racing
-brew install sensors-to-mqtt
-```
+**Windows**: unzip the [Windows download](https://github.com/askrejans/sensors-to-mqtt/releases/latest),
+copy `settings.toml.example` to `settings.toml` and run
+`sensors-to-mqtt.exe --config settings.toml`. [NSSM](https://nssm.cc) can run it as a service.
 
-macOS and Windows have no local I2C or GPIO. They can use TCP bridge
-sensors, and serial sensors such as the SDS011. Windows builds are a zip on
-the GitHub release.
+**Without the repository**: every [release](https://github.com/askrejans/sensors-to-mqtt/releases/latest)
+has `.deb`, `.rpm` and portable archives with `SHA256SUMS`.
 
-### Docker
-
-```bash
-docker compose up -d     # edit docker-compose.yml for devices and broker first
-```
+macOS and Windows have no local I2C or GPIO. They can use TCP bridge sensors,
+serial sensors and the simulator.
 
 ## Quick start
 
@@ -582,7 +572,6 @@ The packages install a hardened unit and create the `sensors-to-mqtt` user in
 the `i2c`, `dialout` and `gpio` groups (created when missing).
 
 ```bash
-sudo cp /etc/sensors-to-mqtt/settings.toml.example /etc/sensors-to-mqtt/settings.toml
 sudo nano /etc/sensors-to-mqtt/settings.toml
 sudo systemctl enable --now sensors-to-mqtt
 sudo journalctl -u sensors-to-mqtt -f
@@ -597,14 +586,11 @@ reads all six axes in one 14-byte burst.
 
 ## Building packages
 
-```bash
-./scripts/build_packages.sh                                  # everything
-./scripts/build_packages.sh --platform linux --arch arm64 --type deb
-./scripts/build_packages.sh --platform mac
-```
-
-Linux and Windows builds use [`cross`](https://github.com/cross-rs/cross)
-(Docker). Packages go to `release/<version>/`.
+`scripts/build_packages.sh` builds every package on a Mac: DEB, RPM and
+`.tar.gz` for Linux (glibc 2.28 or newer), `.tar.gz` for macOS and `.zip` for
+Windows. Pass target names to build only some, for example
+`scripts/build_packages.sh linux-arm64 mac-arm64`. Docker is not needed;
+`--help` lists the tools. Output goes to `release/<version>/`.
 
 ## Development
 

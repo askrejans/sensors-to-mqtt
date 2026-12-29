@@ -1,9 +1,9 @@
 # ── Build stage ────────────────────────────────────────────────────────────────
 FROM rust:1-slim-bookworm AS builder
 
-# cmake + perl for aws-lc-sys (rustls crypto provider), libudev for serialport
+# cmake + perl for aws-lc-sys (rustls crypto provider)
 RUN apt-get update && apt-get install -y --no-install-recommends \
-        perl make cmake pkg-config libudev-dev \
+        perl make cmake \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
@@ -25,7 +25,7 @@ RUN find src web -type f -exec touch {} + \
 FROM debian:bookworm-slim
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-        ca-certificates libudev1 \
+        ca-certificates \
     && rm -rf /var/lib/apt/lists/* \
     && groupadd -r sensors-to-mqtt \
     && useradd -r -g sensors-to-mqtt --groups dialout --no-create-home \

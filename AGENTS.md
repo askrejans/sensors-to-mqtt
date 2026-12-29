@@ -59,8 +59,8 @@ sensors-to-mqtt --scan                        # on the sensor host (Linux)
 5. **The web dashboard has no remote resources and no `innerHTML`.** A test
    enforces this. Configuration is read-only.
 6. **`--scan` only reads.** It must never write to a chip.
-7. New config keys need a serde default, validation, `example.settings.toml`
-   and `config.toml`, the README table, and a test.
+7. New config keys need a serde default, validation, `example.settings.toml`,
+   the README table, and a test.
 
 ## Conventions
 
